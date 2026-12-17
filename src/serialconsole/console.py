@@ -42,6 +42,14 @@ def run_console(console: Console) -> None:
             exclusive=True,
         )
     except (serial.SerialException, OSError, ValueError) as exc:
+        if (
+            isinstance(exc, serial.SerialException)
+            and "could not exclusively lock port" in str(exc).casefold()
+        ):
+            raise ConsoleError(
+                f"{console.name} is already in use. "
+                "Is someone else connected to this port?"
+            ) from exc
         raise ConsoleError(f"Cannot open {device}: {exc}") from exc
 
     stdin_fd = sys.stdin.fileno()
