@@ -5,6 +5,7 @@ Expose configured serial ports through SSH using a simple interactive menu. User
 ## Features
 
 - Configuration-driven menu using TOML.
+- Single-key console selection: **1**–**9**, then **A**–**Z; no Enter required.
 - Arbitrary absolute device paths, including `/dev/COMxx`, `/dev/serial/by-id/...`, and `/dev/serial/by-path/...`.
 - Per-console baud rate, data bits, parity, and stop bits.
 - Device presence and character-device checks before opening a port.
@@ -87,7 +88,7 @@ serialconsole --config ./config/consoles.example.toml
 
 The configuration path can also be set with `SERIALCONSOLE_CONFIG`.
 
-Choose a numbered entry to connect. Press **Ctrl+]** to close the serial session and return to the menu; choose **q** to exit.
+Press the displayed single-character key (**1**–**9**, then **A**–**Z**) to connect immediately; Enter is not required. Press **Ctrl+]** to close the serial session and return to the menu, or **Q** to exit.
 
 ## SSH deployment
 
