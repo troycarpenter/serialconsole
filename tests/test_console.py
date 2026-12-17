@@ -27,11 +27,10 @@ def test_regular_file_is_rejected_as_device(tmp_path):
         run_console(console)
 
 
-
 def test_exclusive_lock_conflict_has_plain_language_message(tmp_path, monkeypatch):
     device = tmp_path / "serial-device"
     device.touch()
-    console = Console("Starbox DEV", device)
+    console = Console("Test Router", device)
 
     def raise_lock_error(**_kwargs):
         raise console_module.serial.SerialException(
@@ -43,9 +42,10 @@ def test_exclusive_lock_conflict_has_plain_language_message(tmp_path, monkeypatc
 
     with pytest.raises(
         ConsoleError,
-        match=r"Starbox DEV is already in use\. Is someone else connected to this port\?",
+        match=r"Test Router is already in use\. Is someone else connected to this port\?",
     ):
         run_console(console)
+
 
 def test_ctrl_right_bracket_returns_to_menu_and_closes_device(monkeypatch):
     master_fd, slave_fd = pty.openpty()
