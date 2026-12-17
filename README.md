@@ -94,7 +94,7 @@ Press the displayed single-character key (**1**–**9**, then **A**–**Z**) to 
 
 A common deployment is a dedicated, unprivileged Unix account whose SSH sessions start serialconsole automatically. Grant that account access to the serial devices (on Debian, this commonly means membership in the `dialout` group).
 
-After installing the application and configuration for that account, an administrator can use an OpenSSH `Match User` block in `sshd_config` to force the command:
+After installing the application and configuration for that account, add an OpenSSH `Match User` block either directly to `/etc/ssh/sshd_config` or in a drop-in file under `/etc/ssh/sshd_config.d/` (for example, `/etc/ssh/sshd_config.d/serialconsole.conf`). Debian's default OpenSSH configuration includes this drop-in directory; if using another distribution, confirm that `sshd_config` has an appropriate `Include` directive.
 
 ```text
 Match User serial
@@ -103,9 +103,21 @@ Match User serial
     PermitTTY yes
 ```
 
-Replace the account name and executable path to match the installation. Validate the SSH configuration with `sshd -t` before reloading or restarting sshd. Keep an administrative SSH path available while testing. Do not grant the dedicated account sudo access.
+Replace the account name and executable path to match the installation. Put the block in only one location. Validate the SSH configuration with `sudo sshd -t` before reloading or restarting sshd. Keep an administrative SSH path available while testing. Do not grant the dedicated account sudo access.
 
 The forced-command setup is an example deployment pattern, not an installer. Review the account's authorized keys and SSH policy for your environment.
+
+## Updating an installed checkout
+
+When the repository is updated, pull the changes into the source checkout and reinstall the package into the virtual environment used by the SSH `ForceCommand`. For an installation using the example paths:
+
+```sh
+cd /opt/serialconsole-src && sudo git pull --ff-only && sudo /opt/serialconsole-venv/bin/pip install --upgrade /opt/serialconsole-src
+```
+
+The source checkout update alone does not update the package installed in the virtual environment; the `pip install --upgrade` step is required. New SSH connections will use the updated application. No sshd reload or service restart is needed. An already-open SSH/serial session continues running the version it started with.
+
+If the checkout or virtual environment is installed somewhere else, substitute those paths.
 
 ## Development and tests
 
