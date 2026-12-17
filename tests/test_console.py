@@ -27,6 +27,26 @@ def test_regular_file_is_rejected_as_device(tmp_path):
         run_console(console)
 
 
+
+def test_exclusive_lock_conflict_has_plain_language_message(tmp_path, monkeypatch):
+    device = tmp_path / "serial-device"
+    device.touch()
+    console = Console("Starbox DEV", device)
+
+    def raise_lock_error(**_kwargs):
+        raise console_module.serial.SerialException(
+            f"Could not exclusively lock port {device}: "
+            "[Errno 11] Resource temporarily unavailable"
+        )
+
+    monkeypatch.setattr(console_module.serial, "Serial", raise_lock_error)
+
+    with pytest.raises(
+        ConsoleError,
+        match=r"Starbox DEV is already in use\. Is someone else connected to this port\?",
+    ):
+        run_console(console)
+
 def test_ctrl_right_bracket_returns_to_menu_and_closes_device(monkeypatch):
     master_fd, slave_fd = pty.openpty()
     stdin = os.fdopen(os.dup(slave_fd), "rb", buffering=0)
