@@ -41,7 +41,7 @@ def run_console(console: Console) -> None:
             write_timeout=2,
             exclusive=True,
         )
-    except (serial.SerialException, OSError) as exc:
+    except (serial.SerialException, OSError, ValueError) as exc:
         raise ConsoleError(f"Cannot open {device}: {exc}") from exc
 
     stdin_fd = sys.stdin.fileno()
