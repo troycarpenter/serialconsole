@@ -17,7 +17,7 @@ def run_menu(
 ) -> None:
     """Display the menu and launch sessions until the user chooses to quit."""
     while True:
-        output_fn("\\nAvailable serial consoles:")
+        output_fn("\nAvailable serial consoles:")
         for number, console in enumerate(consoles, start=1):
             output_fn(f"  {number:>2}. {console.name} ({console.device})")
         output_fn("   q. Quit")
