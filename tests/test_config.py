@@ -43,6 +43,7 @@ stopbits = 2
     'name = "Router"\ndevice = "relative/device"',
     'name = "Router"\ndevice = "/dev/ttyUSB0"\nbaudrate = 0',
     'name = "Router"\ndevice = "/dev/ttyUSB0"\nbytesize = 9',
+    'name = "Router"\ndevice = "/dev/ttyUSB0"\nstopbits = [1, 2]',
 ])
 def test_rejects_invalid_entries(tmp_path, entry):
     path = write_config(tmp_path, f"[[consoles]]\n{entry}\n")
