@@ -21,7 +21,10 @@ def run_menu(
         for number, console in enumerate(consoles, start=1):
             output_fn(f"  {number:>2}. {console.name} ({console.device})")
         output_fn("   q. Quit")
-        choice = input_fn("Select a console: ").strip()
+        try:
+            choice = input_fn("Select a console: ").strip()
+        except EOFError:
+            return
 
         if choice.lower() in {"q", "quit", "exit"}:
             return
