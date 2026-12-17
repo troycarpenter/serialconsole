@@ -7,7 +7,6 @@ import select
 import sys
 import termios
 import tty
-from pathlib import Path
 
 import serial
 
@@ -41,7 +40,12 @@ def run_console(console: Console) -> None:
         raise ConsoleError(f"Cannot open {device}: {exc}") from exc
 
     stdin_fd = sys.stdin.fileno()
-    original_terminal = termios.tcgetattr(stdin_fd)
+    try:
+        original_terminal = termios.tcgetattr(stdin_fd)
+    except (OSError, termios.error) as exc:
+        connection.close()
+        raise ConsoleError(f"Interactive terminal is unavailable: {exc}") from exc
+
     print(f"Connected to {console.name} ({device}) at {console.baudrate} baud.")
     print("Press Ctrl+] to disconnect.")
     try:
@@ -52,8 +56,8 @@ def run_console(console: Console) -> None:
                 data = os.read(stdin_fd, 4096)
                 if not data:
                     break
-                if b"\\x1d" in data:
-                    prefix = data.split(b"\\x1d", 1)[0]
+                if b"\x1d" in data:
+                    prefix = data.split(b"\x1d", 1)[0]
                     if prefix:
                         connection.write(prefix)
                     break
@@ -67,4 +71,4 @@ def run_console(console: Console) -> None:
     finally:
         termios.tcsetattr(stdin_fd, termios.TCSADRAIN, original_terminal)
         connection.close()
-        print(f"\\r\\nDisconnected from {console.name}.")
+        print(f"\r\nDisconnected from {console.name}.")
