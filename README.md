@@ -109,7 +109,7 @@ The forced-command setup is an example deployment pattern, not an installer. Rev
 
 ## Updating an installed checkout
 
-When the repository is updated, pull the changes into the source checkout and reinstall the package into the virtual environment used by the SSH `ForceCommand`. For the example deployment path used on `telos`:
+When the repository is updated, pull the changes into the source checkout and reinstall the package into the virtual environment used by the SSH `ForceCommand`. For an installation using the example paths:
 
 ```sh
 cd /opt/serialconsole-src && sudo git pull --ff-only && sudo /opt/serialconsole-venv/bin/pip install --upgrade /opt/serialconsole-src
