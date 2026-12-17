@@ -53,7 +53,7 @@ def test_ctrl_right_bracket_returns_to_menu_and_closes_device(monkeypatch):
     )
 
     def select_with_escape(_readers, _writes, _errors):
-        os.write(master_fd, b"payload\\x1d")
+        os.write(master_fd, b"payload\x1d")
         return ([stdin.fileno()], [], [])
 
     monkeypatch.setattr(console_module.select, "select", select_with_escape)
