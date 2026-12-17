@@ -61,8 +61,8 @@ def run_console(console: Console) -> None:
                 data = os.read(stdin_fd, 4096)
                 if not data:
                     break
-                if b"\\x1d" in data:
-                    prefix = data.split(b"\\x1d", 1)[0]
+                if b"\x1d" in data:
+                    prefix = data.split(b"\x1d", 1)[0]
                     if prefix:
                         connection.write(prefix)
                     break
@@ -80,4 +80,4 @@ def run_console(console: Console) -> None:
             termios.tcsetattr(stdin_fd, termios.TCSADRAIN, original_terminal)
         finally:
             connection.close()
-        print(f"\\r\\nDisconnected from {console.name}.")
+        print(f"\r\nDisconnected from {console.name}.")
