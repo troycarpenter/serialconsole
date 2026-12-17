@@ -1,0 +1,57 @@
+# Device paths may be /dev/COMxx, /dev/serial/by-id/..., or
+# /dev/serial/by-path/... . Use absolute paths.
+
+[[consoles]]
+name = "Dell-R710"
+device = "/dev/COM01"
+baudrate = 115200
+
+[[consoles]]
+name = "COM02"
+device = "/dev/COM02"
+baudrate = 115200
+
+[[consoles]]
+name = "SMC"
+device = "/dev/COM03"
+baudrate = 115200
+
+[[consoles]]
+name = "Opnsense"
+device = "/dev/COM04"
+baudrate = 115200
+
+[[consoles]]
+name = "COM05"
+device = "/dev/COM05"
+baudrate = 115200
+
+[[consoles]]
+name = "COM06"
+device = "/dev/COM06"
+baudrate = 115200
+
+[[consoles]]
+name = "COM07"
+device = "/dev/COM07"
+baudrate = 115200
+
+[[consoles]]
+name = "COM08"
+device = "/dev/COM08"
+baudrate = 115200
+
+[[consoles]]
+name = "Dell-VEP"
+device = "/dev/COM09"
+baudrate = 115200
+
+[[consoles]]
+name = "CarpenterCore-1"
+device = "/dev/COM10"
+baudrate = 115200
+
+[[consoles]]
+name = "CarpenterCore-2"
+device = "/dev/COM11"
+baudrate = 115200
