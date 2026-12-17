@@ -43,7 +43,7 @@ def test_exclusive_lock_conflict_has_plain_language_message(monkeypatch):
 
         with pytest.raises(
             ConsoleError,
-            match=r"Test Router is already in use\\. Is someone else connected to this port\\?",
+            match=r"Test Router is already in use\. Is someone else connected to this port\?",
         ):
             run_console(console)
     finally:
@@ -77,7 +77,7 @@ def test_ctrl_right_bracket_returns_to_menu_and_closes_device(monkeypatch):
     )
 
     def select_with_escape(_readers, _writes, _errors):
-        os.write(master_fd, b"payload\\x1d")
+        os.write(master_fd, b"payload\x1d")
         return ([stdin.fileno()], [], [])
 
     monkeypatch.setattr(console_module.select, "select", select_with_escape)
