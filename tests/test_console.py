@@ -27,24 +27,28 @@ def test_regular_file_is_rejected_as_device(tmp_path):
         run_console(console)
 
 
-def test_exclusive_lock_conflict_has_plain_language_message(tmp_path, monkeypatch):
-    device = tmp_path / "serial-device"
-    device.touch()
-    console = Console("Test Router", device)
+def test_exclusive_lock_conflict_has_plain_language_message(monkeypatch):
+    master_fd, slave_fd = pty.openpty()
+    try:
+        device = Path(os.ttyname(slave_fd))
+        console = Console("Test Router", device)
 
-    def raise_lock_error(**_kwargs):
-        raise console_module.serial.SerialException(
-            f"Could not exclusively lock port {device}: "
-            "[Errno 11] Resource temporarily unavailable"
-        )
+        def raise_lock_error(**_kwargs):
+            raise console_module.serial.SerialException(
+                f"Could not exclusively lock port {device}: "
+                "[Errno 11] Resource temporarily unavailable"
+            )
 
-    monkeypatch.setattr(console_module.serial, "Serial", raise_lock_error)
+        monkeypatch.setattr(console_module.serial, "Serial", raise_lock_error)
 
-    with pytest.raises(
-        ConsoleError,
-        match=r"Test Router is already in use\. Is someone else connected to this port\?",
-    ):
-        run_console(console)
+        with pytest.raises(
+            ConsoleError,
+            match=r"Test Router is already in use\\. Is someone else connected to this port\\?",
+        ):
+            run_console(console)
+    finally:
+        os.close(master_fd)
+        os.close(slave_fd)
 
 
 def test_ctrl_right_bracket_returns_to_menu_and_closes_device(monkeypatch):
@@ -73,7 +77,7 @@ def test_ctrl_right_bracket_returns_to_menu_and_closes_device(monkeypatch):
     )
 
     def select_with_escape(_readers, _writes, _errors):
-        os.write(master_fd, b"payload\x1d")
+        os.write(master_fd, b"payload\\x1d")
         return ([stdin.fileno()], [], [])
 
     monkeypatch.setattr(console_module.select, "select", select_with_escape)
