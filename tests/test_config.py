@@ -40,12 +40,12 @@ stopbits = 2
 
 @pytest.mark.parametrize("entry", [
     'name = "Router"',
-    'name = "Router"\\ndevice = "relative/device"',
-    'name = "Router"\\ndevice = "/dev/ttyUSB0"\\nbaudrate = 0',
-    'name = "Router"\\ndevice = "/dev/ttyUSB0"\\nbytesize = 9',
+    'name = "Router"\ndevice = "relative/device"',
+    'name = "Router"\ndevice = "/dev/ttyUSB0"\nbaudrate = 0',
+    'name = "Router"\ndevice = "/dev/ttyUSB0"\nbytesize = 9',
 ])
 def test_rejects_invalid_entries(tmp_path, entry):
-    path = write_config(tmp_path, f"[[consoles]]\\n{entry}\\n")
+    path = write_config(tmp_path, f"[[consoles]]\n{entry}\n")
     with pytest.raises(ConfigurationError):
         load_consoles(path)
 
@@ -64,6 +64,6 @@ device = "/dev/ttyUSB1"
 
 
 def test_rejects_empty_configuration(tmp_path):
-    path = write_config(tmp_path, "title = \\\"empty\\\"\\n")
+    path = write_config(tmp_path, 'title = "empty"\n')
     with pytest.raises(ConfigurationError, match="at least one"):
         load_consoles(path)
