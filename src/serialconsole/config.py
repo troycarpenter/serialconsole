@@ -51,6 +51,7 @@ def load_consoles(path: str | Path) -> list[Console]:
         device = entry.get("device")
         if not isinstance(name, str) or not name.strip():
             raise ConfigurationError(f"Console entry {index} must have a non-empty name")
+        name = name.strip()
         if name in names:
             raise ConfigurationError(f"Duplicate console name: {name}")
         if not isinstance(device, str) or not device.strip():
@@ -67,7 +68,11 @@ def load_consoles(path: str | Path) -> list[Console]:
             raise ConfigurationError(f"Unsupported bytesize for {name!r}: {bytesize}")
         if not isinstance(parity, str) or parity.upper() not in _VALID_PARITIES:
             raise ConfigurationError(f"Unsupported parity for {name!r}: {parity!r}")
-        if isinstance(stopbits, bool) or stopbits not in _VALID_STOPBITS:
+        if (
+            isinstance(stopbits, bool)
+            or not isinstance(stopbits, (int, float))
+            or stopbits not in _VALID_STOPBITS
+        ):
             raise ConfigurationError(f"Unsupported stopbits for {name!r}: {stopbits!r}")
 
         consoles.append(Console(name, device_path, baudrate, bytesize, parity.upper(), stopbits))
