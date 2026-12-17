@@ -1,2 +1,123 @@
 # serialconsole
-A project to expose serial ports via SSH using a menu system
+
+Expose configured serial ports through SSH using a simple interactive menu. Users connect with their normal SSH client, choose a console, and work with its serial terminal. No Telnet listener or additional network service is required.
+
+## Features
+
+- Configuration-driven menu using TOML.
+- Arbitrary absolute device paths, including `/dev/COMxx`, `/dev/serial/by-id/...`, and `/dev/serial/by-path/...`.
+- Per-console baud rate, data bits, parity, and stop bits.
+- Device presence and character-device checks before opening a port.
+- Exclusive serial-port access where supported by the operating system.
+- Ctrl+] disconnects from the current console and returns to the menu.
+
+## Requirements
+
+- Linux with Python 3.11 or newer.
+- Access to the configured serial devices.
+- A terminal-based SSH client.
+- The account running serialconsole must have read/write permission on the serial devices.
+
+On Debian, install the runtime prerequisites:
+
+```sh
+sudo apt install python3 python3-venv
+```
+
+## Install
+
+From a checkout of this repository:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+```
+
+The `serialconsole` command is then available in that virtual environment.
+
+## Configuration
+
+Copy the example file and edit it for your hardware:
+
+```sh
+sudo install -d -m 0755 /etc/serialconsole
+sudo install -m 0644 config/consoles.example.toml /etc/serialconsole/consoles.toml
+```
+
+Each console is a separate `[[consoles]]` table:
+
+```toml
+[[consoles]]
+name = "Router"
+device = "/dev/serial/by-id/usb-Example_Adapter-if00-port0"
+baudrate = 115200
+bytesize = 8
+parity = "N"
+stopbits = 1
+```
+
+Only `name` and `device` are required. Defaults are 115200 baud, 8 data bits, no parity, and 1 stop bit. Device paths must be absolute.
+
+### Choosing a device path
+
+Use whichever stable naming method suits the hardware:
+
+- **`/dev/serial/by-id/`**: usually the best choice when the USB serial adapter exposes a unique serial number. The path follows the adapter if it is moved to another USB port.
+- **`/dev/serial/by-path/`**: identifies the physical USB connection. Useful for adapters without unique serial numbers, but changes if the adapter is moved to another port or hub.
+- **Custom udev symlinks** such as **`/dev/COM01`**: useful when you want short, human-assigned names or need to identify multi-port adapters by hub/interface position. These require local udev rules.
+
+The application does not create or manage these names. It accepts any absolute device path that resolves to a character device.
+
+The example configuration preserves the 11 console labels and `/dev/COM01` through `/dev/COM11` paths from the original installation. Replace those paths with your own device names as needed.
+
+## Run
+
+Run with the default configuration path:
+
+```sh
+serialconsole
+```
+
+Or specify a different configuration file:
+
+```sh
+serialconsole --config ./config/consoles.example.toml
+```
+
+The configuration path can also be set with `SERIALCONSOLE_CONFIG`.
+
+Choose a numbered entry to connect. Press **Ctrl+]** to close the serial session and return to the menu; choose **q** to exit.
+
+## SSH deployment
+
+A common deployment is a dedicated, unprivileged Unix account whose SSH sessions start serialconsole automatically. Grant that account access to the serial devices (on Debian, this commonly means membership in the `dialout` group).
+
+After installing the application and configuration for that account, an administrator can use an OpenSSH `Match User` block in `sshd_config` to force the command:
+
+```text
+Match User serial
+    ForceCommand /path/to/serialconsole-venv/bin/serialconsole
+    DisableForwarding yes
+    PermitTTY yes
+```
+
+Replace the account name and executable path to match the installation. Validate the SSH configuration with `sshd -t` before reloading or restarting sshd. Keep an administrative SSH path available while testing. Do not grant the dedicated account sudo access.
+
+The forced-command setup is an example deployment pattern, not an installer. Review the account's authorized keys and SSH policy for your environment.
+
+## Development and tests
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e '.[dev]'
+pytest
+```
+
+## Limitations
+
+- This initial version targets Linux terminals and serial devices.
+- Serial settings are configured per console; interactive runtime changes are not provided.
+- The application does not configure udev, user/group permissions, SSH accounts, or sshd.
+- The serial session uses the connected terminal's dimensions and does not currently send terminal-resize notifications to the remote device.
