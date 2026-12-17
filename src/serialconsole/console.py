@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import select
+import stat
 import sys
 import termios
 import tty
@@ -20,9 +21,13 @@ class ConsoleError(RuntimeError):
 def run_console(console: Console) -> None:
     """Connect the current terminal to a serial port until Ctrl+] is pressed."""
     device = console.device
-    if not device.exists():
-        raise ConsoleError(f"Device is not present: {device}")
-    if not device.is_char_device():
+    try:
+        device_mode = device.stat().st_mode
+    except FileNotFoundError as exc:
+        raise ConsoleError(f"Device is not present: {device}") from exc
+    except OSError as exc:
+        raise ConsoleError(f"Cannot inspect device {device}: {exc}") from exc
+    if not stat.S_ISCHR(device_mode):
         raise ConsoleError(f"Device is not a character device: {device}")
 
     try:
