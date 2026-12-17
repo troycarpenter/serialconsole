@@ -61,8 +61,8 @@ def run_console(console: Console) -> None:
                 data = os.read(stdin_fd, 4096)
                 if not data:
                     break
-                if b"\x1d" in data:
-                    prefix = data.split(b"\x1d", 1)[0]
+                if b"\\x1d" in data:
+                    prefix = data.split(b"\\x1d", 1)[0]
                     if prefix:
                         connection.write(prefix)
                     break
@@ -74,6 +74,10 @@ def run_console(console: Console) -> None:
     except (OSError, serial.SerialException) as exc:
         raise ConsoleError(f"Serial session ended: {exc}") from exc
     finally:
-        termios.tcsetattr(stdin_fd, termios.TCSADRAIN, original_terminal)
-        connection.close()
-        print(f"\r\nDisconnected from {console.name}.")
+        # Always release the serial device, even if restoring the local
+        # terminal settings fails (for example, after an SSH disconnect).
+        try:
+            termios.tcsetattr(stdin_fd, termios.TCSADRAIN, original_terminal)
+        finally:
+            connection.close()
+        print(f"\\r\\nDisconnected from {console.name}.")
